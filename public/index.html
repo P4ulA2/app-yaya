@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3a5f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Deberes">
+  <title>Ayuda con los deberes</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Barra superior: volver, título y tamaño de letra -->
+  <header class="barra">
+    <button type="button" class="btn-volver" id="btnVolver" hidden>← Inicio</button>
+    <h1 id="titulo">Ayuda con los deberes</h1>
+    <div class="tamano-letra" role="group" aria-label="Tamaño de la letra">
+      <button type="button" id="letraMenos" aria-label="Letra más pequeña">A−</button>
+      <button type="button" id="letraMas" aria-label="Letra más grande">A+</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ INICIO ============ -->
+    <section id="inicio" class="pantalla">
+      <p class="saludo">¿Qué quieres hacer?</p>
+      <nav class="menu">
+        <a href="#preguntar" class="opcion opcion-micro">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="34" rx="10" fill="currentColor"/><path d="M14 30a18 18 0 0 0 36 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M32 48v10M22 58h20" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+          <span class="opcion-titulo">Preguntar hablando</span>
+          <span class="opcion-desc">Dime tu duda en voz alta</span>
+        </a>
+        <a href="#foto" class="opcion opcion-foto">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20a6 6 0 0 1 6-6h8l4-6h12l4 6h8a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="currentColor"/><circle cx="32" cy="33" r="11" fill="none" stroke="#2e7d32" stroke-width="5"/></svg>
+          <span class="opcion-titulo">Foto del ejercicio</span>
+          <span class="opcion-desc">Haz una foto a la hoja</span>
+        </a>
+        <a href="#calculadora" class="opcion opcion-calc">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="4" width="40" height="56" rx="7" fill="currentColor"/><rect x="18" y="10" width="28" height="12" rx="2" fill="#b35c00"/><g fill="#b35c00"><circle cx="22" cy="32" r="3.5"/><circle cx="32" cy="32" r="3.5"/><circle cx="42" cy="32" r="3.5"/><circle cx="22" cy="42" r="3.5"/><circle cx="32" cy="42" r="3.5"/><circle cx="42" cy="42" r="3.5"/><circle cx="22" cy="52" r="3.5"/><circle cx="32" cy="52" r="3.5"/><circle cx="42" cy="52" r="3.5"/></g></svg>
+          <span class="opcion-titulo">Calculadora</span>
+          <span class="opcion-desc">Sumar, restar, multiplicar y dividir</span>
+        </a>
+        <a href="#historial" class="opcion opcion-hist">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="6"/><path d="M32 18v15l10 7" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="opcion-titulo">Mis preguntas</span>
+          <span class="opcion-desc">Lo que ya has preguntado</span>
+        </a>
+      </nav>
+    </section>
+
+    <!-- ============ PREGUNTAR HABLANDO ============ -->
+    <section id="preguntar" class="pantalla" hidden>
+      <button type="button" id="btnMicro" class="btn-micro">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="34" rx="10" fill="currentColor"/><path d="M14 30a18 18 0 0 0 36 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M32 48v10M22 58h20" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+        <span id="textoMicro">Pulsa aquí y habla</span>
+      </button>
+      <p class="ayuda" id="estadoMicro" aria-live="polite"></p>
+
+      <label for="textoPregunta" class="etiqueta">Tu pregunta:</label>
+      <textarea id="textoPregunta" rows="4" placeholder="Aquí aparecerá lo que digas. También puedes escribirlo."></textarea>
+      <button type="button" class="btn-enlace" id="btnBorrarTexto">Borrar y empezar de nuevo</button>
+
+      <div class="acciones">
+        <button type="button" class="btn btn-pista" data-modo="pista" data-origen="voz">Dame una pista</button>
+        <button type="button" class="btn btn-principal" data-modo="pregunta" data-origen="voz">Respóndeme</button>
+      </div>
+      <div class="respuesta" id="respuestaVoz" hidden aria-live="polite"></div>
+    </section>
+
+    <!-- ============ FOTO DEL EJERCICIO ============ -->
+    <section id="foto" class="pantalla" hidden>
+      <label class="btn-camara" for="inputCamara">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20a6 6 0 0 1 6-6h8l4-6h12l4 6h8a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="currentColor"/><circle cx="32" cy="33" r="11" fill="none" stroke="#2e7d32" stroke-width="5"/></svg>
+        <span id="textoCamara">Hacer foto</span>
+      </label>
+      <input type="file" id="inputCamara" accept="image/*" capture="environment" hidden>
+      <label class="btn-enlace" for="inputGaleria">O elegir una foto que ya tengas</label>
+      <input type="file" id="inputGaleria" accept="image/*" hidden>
+
+      <p class="ayuda" id="estadoFoto" aria-live="polite">Pon la hoja recta, con buena luz, y que se vea entera.</p>
+      <img id="vistaFoto" class="foto-preview" alt="Foto del ejercicio" hidden>
+
+      <div id="bloqueFoto" hidden>
+        <label for="detalleFoto" class="etiqueta">¿Qué ejercicio? (si quieres)</label>
+        <input type="text" id="detalleFoto" placeholder="Por ejemplo: el ejercicio 3">
+        <div class="acciones acciones-3">
+          <button type="button" class="btn btn-pista" data-modo="pista" data-origen="foto">Dame una pista</button>
+          <button type="button" class="btn btn-principal" data-modo="solucion" data-origen="foto">Solución paso a paso</button>
+          <button type="button" class="btn btn-comprobar" data-modo="comprobar" data-origen="foto">Comprueba mi respuesta</button>
+        </div>
+      </div>
+      <div class="respuesta" id="respuestaFoto" hidden aria-live="polite"></div>
+    </section>
+
+    <!-- ============ CALCULADORA ============ -->
+    <section id="calculadora" class="pantalla" hidden>
+      <div class="calc-pantalla" aria-live="polite">
+        <div id="calcOperacion" class="calc-operacion"></div>
+        <div id="calcResultado" class="calc-resultado">0</div>
+      </div>
+      <div class="calc-teclado">
+        <button type="button" class="tecla tecla-borrar" data-tecla="C" aria-label="Borrar todo">C</button>
+        <button type="button" class="tecla tecla-op" data-tecla="(">(</button>
+        <button type="button" class="tecla tecla-op" data-tecla=")">)</button>
+        <button type="button" class="tecla tecla-op" data-tecla="÷" aria-label="Dividir">÷</button>
+
+        <button type="button" class="tecla" data-tecla="7">7</button>
+        <button type="button" class="tecla" data-tecla="8">8</button>
+        <button type="button" class="tecla" data-tecla="9">9</button>
+        <button type="button" class="tecla tecla-op" data-tecla="×" aria-label="Multiplicar">×</button>
+
+        <button type="button" class="tecla" data-tecla="4">4</button>
+        <button type="button" class="tecla" data-tecla="5">5</button>
+        <button type="button" class="tecla" data-tecla="6">6</button>
+        <button type="button" class="tecla tecla-op" data-tecla="−" aria-label="Restar">−</button>
+
+        <button type="button" class="tecla" data-tecla="1">1</button>
+        <button type="button" class="tecla" data-tecla="2">2</button>
+        <button type="button" class="tecla" data-tecla="3">3</button>
+        <button type="button" class="tecla tecla-op" data-tecla="+" aria-label="Sumar">+</button>
+
+        <button type="button" class="tecla" data-tecla="0">0</button>
+        <button type="button" class="tecla" data-tecla="," aria-label="Coma decimal">,</button>
+        <button type="button" class="tecla tecla-borrar" data-tecla="borrar" aria-label="Borrar el último">⌫</button>
+        <button type="button" class="tecla tecla-igual" data-tecla="=" aria-label="Igual">=</button>
+      </div>
+    </section>
+
+    <!-- ============ HISTORIAL ============ -->
+    <section id="historial" class="pantalla" hidden>
+      <div id="listaHistorial"></div>
+      <button type="button" id="btnBorrarHistorial" class="btn btn-peligro" hidden>Borrar todo el historial</button>
+    </section>
+
+  </main>
+
+  <script src="calculadora.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
