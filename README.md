@@ -28,6 +28,8 @@ App_Yaya/
 │   └── icons/
 ├── functions/api/
 │   └── preguntar.js         ← servidor: guarda la clave y llama a Gemini
+├── worker.js                ← entrada del Worker de Cloudflare
+├── wrangler.jsonc           ← configuración de Cloudflare
 ├── .dev.vars.example        ← plantilla para probar en local
 └── .gitignore
 ```
@@ -48,32 +50,33 @@ Hace falta tener Node.js instalado.
 cd App_Yaya
 copy .dev.vars.example .dev.vars              # en Windows (en Linux/Mac: cp)
 # Edita .dev.vars y pega tu clave
-npx wrangler pages dev public
+npx wrangler dev
 ```
 
-Abre http://localhost:8788. En `localhost`, el micrófono y la cámara funcionan sin HTTPS.
+Abre http://localhost:8787. En `localhost`, el micrófono y la cámara funcionan sin HTTPS.
 
-## 3. Publicarla gratis (Cloudflare Pages)
+## 3. Publicarla gratis (Cloudflare Workers)
 
-**Opción A, con GitHub** (recomendada, y además te sirve para el portfolio):
+La app se publica como un Worker con archivos estáticos. `wrangler.jsonc` indica que la carpeta `public` es la web y que `worker.js` atiende `/api/preguntar`.
 
-1. Sube la carpeta a un repositorio de GitHub. Puede ser privado. El `.gitignore` ya evita que se suba `.dev.vars`.
-2. En https://dash.cloudflare.com ve a **Workers & Pages → Create → Pages → Connect to Git** y elige el repositorio.
-3. Configuración del build:
-   - **Framework preset**: None
-   - **Build command**: (vacío)
-   - **Build output directory**: `public`
-4. En **Settings → Variables and Secrets**, añade `GEMINI_API_KEY` como **Secret**.
-5. Vuelve a desplegar. Tendrás una dirección del tipo `https://app-yaya.pages.dev`.
+1. Sube los archivos a un repositorio de GitHub. Puede ser público: la clave nunca está en el código.
+2. En https://dash.cloudflare.com pulsa **Create app**, conecta GitHub y elige el repositorio.
+3. Deja la configuración por defecto:
+   - **Build command**: vacío
+   - **Deploy command**: `npx wrangler deploy`
+4. Pulsa **Deploy**. Tendrás una dirección del tipo `https://app-yaya.<tu-usuario>.workers.dev`.
+5. En el Worker, ve a **Settings → Variables and Secrets** y añade `GEMINI_API_KEY` como **Secret**. Si quieres, añade también `CODIGO_ACCESO`.
 
-A partir de ahí, cada `git push` publica la nueva versión automáticamente.
+A partir de ahí, cada cambio que subas a GitHub se publica solo.
 
-**Opción B, desde la terminal**, sin GitHub:
+Desde la terminal, sin GitHub:
 
 ```bash
-npx wrangler pages deploy public --project-name app-yaya
-npx wrangler pages secret put GEMINI_API_KEY --project-name app-yaya
+npx wrangler deploy
+npx wrangler secret put GEMINI_API_KEY
 ```
+
+Para probarla en local con la IA, crea `.dev.vars` y ejecuta `npx wrangler dev`.
 
 ### Variables opcionales
 
