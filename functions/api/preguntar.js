@@ -88,16 +88,30 @@ export async function onRequestPost({ request, env }) {
     contents: [{ role: 'user', parts: partes }]
   };
 
+  // Velocidad: en preguntas de texto y pistas, que la IA "piense" poco (responde mucho antes).
+  // Con fotos de ejercicios se deja pensar normal, porque así se equivoca menos.
+  const pensarPoco = !imagen || modo === 'pista';
+  if (pensarPoco) {
+    cuerpo.generationConfig = { thinkingConfig: { thinkingLevel: 'low' } };
+  }
+
+  const llamar = (datosEnvio) => fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': env.GEMINI_API_KEY
+    },
+    body: JSON.stringify(datosEnvio)
+  });
+
   let respuestaIA;
   try {
-    respuestaIA = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': env.GEMINI_API_KEY
-      },
-      body: JSON.stringify(cuerpo)
-    });
+    respuestaIA = await llamar(cuerpo);
+    // Si el modelo elegido no admite ese ajuste, se repite la pregunta sin él
+    if (respuestaIA.status === 400 && cuerpo.generationConfig) {
+      delete cuerpo.generationConfig;
+      respuestaIA = await llamar(cuerpo);
+    }
   } catch {
     return json({ error: 'No se ha podido contactar con la IA. Prueba otra vez en un momento.' }, 502);
   }
