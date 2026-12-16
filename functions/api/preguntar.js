@@ -112,6 +112,12 @@ export async function onRequestPost({ request, env }) {
       delete cuerpo.generationConfig;
       respuestaIA = await llamar(cuerpo);
     }
+    // Si Google está saturado (500/503/504), se espera un poco y se reintenta hasta 2 veces
+    for (let intento = 1; intento <= 2 && [500, 503, 504].includes(respuestaIA.status); intento++) {
+      console.log('Gemini saturado, reintento', intento, 'estado', respuestaIA.status);
+      await new Promise((r) => setTimeout(r, 1500 * intento));
+      respuestaIA = await llamar(cuerpo);
+    }
   } catch {
     return json({ error: 'No se ha podido contactar con la IA. Prueba otra vez en un momento.' }, 502);
   }
@@ -124,7 +130,10 @@ export async function onRequestPost({ request, env }) {
     if (respuestaIA.status === 429) {
       return json({ error: 'Se han hecho muchas preguntas seguidas. Espera un minuto y vuelve a probar.' }, 429);
     }
-    return json({ error: 'La IA no ha podido responder ahora. Prueba otra vez en un rato.' }, 502);
+    const motivo = (resultado.error && resultado.error.message) ? ` ${String(resultado.error.message).slice(0, 160)}` : '';
+    return json({
+      error: `La IA no ha podido responder ahora. Prueba otra vez en un rato. (Error ${respuestaIA.status}.${motivo})`
+    }, 502);
   }
 
   const partesRespuesta = (resultado.candidates && resultado.candidates[0] &&
